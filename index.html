@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ford NZ & Australia Enthusiast Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+--bg:#0e1116;--card:#1a1f29;--accent:#1e90ff;
+--text:#e8eaed;--muted:#9aa0a6;
+--good:#2ecc71;--bad:#e74c3c;
+}
+body{margin:0;padding:20px;background:var(--bg);color:var(--text);font-family:Arial}
+.quiz{max-width:800px;margin:auto;background:var(--card);padding:20px;border-radius:12px}
+h1{text-align:center}
+.progress{background:#2a2f3a;border-radius:8px;overflow:hidden}
+.bar{height:10px;width:0;background:var(--accent)}
+.progress-text{text-align:center;color:var(--muted);margin:10px 0}
+img{width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:15px}
+.options label{display:block;background:#23293a;margin:8px 0;padding:12px;border-radius:8px;cursor:pointer}
+.options label:hover{background:#303854}
+.feedback{margin-top:10px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.nav{display:flex;justify-content:space-between;margin-top:15px}
+button{background:var(--accent);border:none;color:white;padding:10px 18px;border-radius:6px;cursor:pointer}
+#result{text-align:center;display:none}
+</style>
+</head>
+
+<body>
+<div class="quiz">
+<h1>Ford NZ & Australia — Enthusiast Quiz</h1>
+
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="progress-text" id="pt"></div>
+
+<img id="img">
+<div id="q"></div>
+<div class="options" id="opts"></div>
+<div class="feedback" id="fb"></div>
+
+<div class="nav">
+<button onclick="prev()">Previous</button>
+<button onclick="next()">Next</button>
+</div>
+
+<div id="result">
+<h2 id="score"></h2>
+<button onclick="location.reload()">Restart</button>
+</div>
+</div>
+
+<script>
+const quiz=[
+{q:"When was Ford New Zealand officially incorporated?",i:"https://upload.wikimedia.org/wikipedia/commons/7/7e/Ford_Seaview_Plant.jpg",
+o:["1925","1935","1945","1955"],a:1,e:"Ford NZ was incorporated in 1935, formalising local operations."},
+
+{q:"Where was Ford NZ’s first vehicle assembly plant?",i:"https://upload.wikimedia.org/wikipedia/commons/3/32/Lower_Hutt_Seaview.jpg",
+o:["Wiri","Seaview","Petone","Christchurch"],a:1,e:"Seaview in Lower Hutt became Ford NZ’s manufacturing base."},
+
+{q:"Which model became NZ’s top-selling vehicle from 2015 onwards?",i:"https://upload.wikimedia.org/wikipedia/commons/8/87/Ford_Ranger_Raptor_2023.jpg",
+o:["Falcon","Ranger","Territory","Hilux"],a:1,e:"The Ranger has dominated NZ sales for nearly a decade."},
+
+{q:"What engine powers the current Ranger Raptor?",i:"https://upload.wikimedia.org/wikipedia/commons/1/1c/Ford_Ranger_Raptor_Engine.jpg",
+o:["2.0 diesel","3.0 TT V6","5.0 V8","Hybrid"],a:1,e:"The Raptor uses a 3.0L twin-turbo EcoBoost V6."},
+
+{q:"Which model replaced the Falcon in Supercars?",i:"https://upload.wikimedia.org/wikipedia/commons/6/63/Ford_Mustang_Supercars.jpg",
+o:["Focus","Mondeo","Mustang","GT"],a:2,e:"The Mustang replaced the Falcon from 2019."},
+
+{q:"Which Ford won Bathurst 1000 most times?",i:"https://upload.wikimedia.org/wikipedia/commons/9/94/Ford_Falcon_Bathurst.jpg",
+o:["Mustang","Falcon","GT40","Cortina"],a:1,e:"The Falcon is Ford’s most successful Bathurst car."},
+
+{q:"What Australian-developed Ford platform underpinned Falcon & Territory?",i:"https://upload.wikimedia.org/wikipedia/commons/f/f5/Ford_Falcon_BF.jpg",
+o:["C1","T6","D2","AU"],a:1,e:"The T6 platform was uniquely Australian."},
+
+{q:"Which NZ race circuit hosts Supercars?",i:"https://upload.wikimedia.org/wikipedia/commons/2/2f/Pukekohe_Park_Raceway.jpg",
+o:["Taupō","Hampton Downs","Pukekohe","Highlands"],a:2,e:"Pukekohe Park Raceway hosted Supercars until 2022."},
+
+{q:"Who is Ford’s main Supercars team today?",i:"https://upload.wikimedia.org/wikipedia/commons/4/4f/Tickford_Racing_Mustang.jpg",
+o:["DJR","Triple Eight","Tickford","WAU"],a:2,e:"Tickford Racing is Ford’s factory-aligned team."},
+
+{q:"What transmission is standard in Ranger Raptor?",i:"https://upload.wikimedia.org/wikipedia/commons/5/5b/Ford_Ranger_Raptor_Interior.jpg",
+o:["Manual","6-speed auto","10-speed auto","CVT"],a:2,e:"Ford’s 10-speed automatic is standard."},
+
+{q:"Which Ford NZ model was assembled locally until 1984?",i:"https://upload.wikimedia.org/wikipedia/commons/3/34/Ford_Cortina_MkV.jpg",
+o:["Falcon","Escort","Cortina","Laser"],a:2,e:"The Cortina was a staple of NZ assembly."},
+
+{q:"What drivetrain does Ranger use?",i:"https://upload.wikimedia.org/wikipedia/commons/4/4d/Ford_Ranger_Underbody.jpg",
+o:["FWD","AWD","RWD/4WD","Electric"],a:2,e:"Ranger uses RWD-based 4WD architecture."},
+
+{q:"Which engine defined classic Falcon GTs?",i:"https://upload.wikimedia.org/wikipedia/commons/8/88/Ford_Falcon_GT-HO.jpg",
+o:["351 Cleveland","302 Windsor","Barra","Boss 290"],a:0,e:"The 351 Cleveland powered iconic GT-HOs."},
+
+{q:"What engine made the BA Falcon famous?",i:"https://upload.wikimedia.org/wikipedia/commons/e/e7/Barra_Inline_6.jpg",
+o:["V8","Barra inline-6","EcoBoost","Diesel"],a:1,e:"The Barra inline-six became legendary."},
+
+{q:"Which Ford won Le Mans four times?",i:"https://upload.wikimedia.org/wikipedia/commons/6/6e/Ford_GT40.jpg",
+o:["Mustang","GT40","Falcon","Focus"],a:1,e:"The GT40 defeated Ferrari in the 1960s."},
+
+{q:"Which model replaced Territory in NZ?",i:"https://upload.wikimedia.org/wikipedia/commons/9/93/Ford_Everest_2023.jpg",
+o:["Edge","Everest","Escape","Explorer"],a:1,e:"The Everest replaced the Territory."},
+
+{q:"Where are Rangers built for NZ?",i:"https://upload.wikimedia.org/wikipedia/commons/1/1a/Ford_Ranger_Thailand.jpg",
+o:["USA","Australia","Thailand","Germany"],a:2,e:"Thailand is Ranger’s main production hub."},
+
+{q:"What future tech is Ford introducing in NZ?",i:"https://upload.wikimedia.org/wikipedia/commons/4/45/Ford_EV_Lineup.jpg",
+o:["Hydrogen","EVs","Diesel-only","Rotaries"],a:1,e:"Ford NZ is expanding EV offerings."},
+
+{q:"Which EV is Ford NZ’s first mass-market electric?",i:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Ford_Mustang_Mach-E.jpg",
+o:["Lightning","Mach-E","Focus EV","Explorer EV"],a:1,e:"The Mustang Mach-E leads Ford’s EV push."},
+
+{q:"Which Falcon marked the end of Australian production?",i:"https://upload.wikimedia.org/wikipedia/commons/0/07/Ford_Falcon_FG_X.jpg",
+o:["BF","FG","FG-X","AU"],a:2,e:"FG-X ended Falcon production in 2016."},
+
+{q:"What body style made Falcon iconic?",i:"https://upload.wikimedia.org/wikipedia/commons/a/a2/Ford_Falcon_Sedan.jpg",
+o:["Coupe","Sedan","Wagon","Ute"],a:1,e:"The sedan defined Falcon’s identity."},
+
+{q:"Which Ford ute became cult in NZ?",i:"https://upload.wikimedia.org/wikipedia/commons/2/2e/Ford_Falcon_Ute.jpg",
+o:["Courier","Falcon Ute","Ranger","F-150"],a:1,e:"Falcon Utes were uniquely Aussie/NZ."},
+
+{q:"Which safety tech is standard on modern Rangers?",i:"https://upload.wikimedia.org/wikipedia/commons/0/0f/Ford_ADAS.jpg",
+o:["ABS only","Lane assist","None","Rear sensors"],a:1,e:"ADAS systems are standard on new Rangers."},
+
+{q:"Which V8 powered Supercars Mustang?",i:"https://upload.wikimedia.org/wikipedia/commons/6/63/Ford_Mustang_Supercars.jpg",
+o:["5.0 Coyote","5.4","Boss","Barra"],a:0,e:"Supercars Mustangs run a 5.0L Coyote-based V8."},
+
+{q:"Which Ford slogan is iconic in Australia/NZ?",i:"https://upload.wikimedia.org/wikipedia/commons/3/3d/Ford_Performance.jpg",
+o:["Built Ford Tough","Go Further","Have You Driven a Ford Lately","All"],a:3,e:"All have been used extensively."},
+
+{q:"What fuel type dominates Ford NZ sales?",i:"https://upload.wikimedia.org/wikipedia/commons/4/4d/Ford_Ranger_Underbody.jpg",
+o:["Petrol","Diesel","Hybrid","Electric"],a:1,e:"Diesel remains dominant due to Ranger sales."},
+
+{q:"Which model ended local Ford assembly in NZ?",i:"https://upload.wikimedia.org/wikipedia/commons/6/64/Ford_Laser_KF.jpg",
+o:["Laser","Falcon","Escort","Telstar"],a:0,e:"The Laser ended local assembly in 1987."},
+
+{q:"What does Ford Performance represent?",i:"https://upload.wikimedia.org/wikipedia/commons/5/5f/Ford_Performance_Logo.jpg",
+o:["Motorsport arm","EV division","Luxury brand","Trucks"],a:0,e:"Ford Performance oversees racing & performance vehicles."},
+
+{q:"Which upcoming Ranger variant is expected?",i:"https://upload.wikimedia.org/wikipedia/commons/8/87/Ford_Ranger_Raptor_2023.jpg",
+o:["Raptor R","Hybrid","EV","All possible"],a:3,e:"Ford has hinted at multiple future Ranger variants."}
+];
+
+let c=0,s=0;
+const q=document.getElementById("q"),img=document.getElementById("img"),
+opts=document.getElementById("opts"),fb=document.getElementById("fb"),
+bar=document.getElementById("bar"),pt=document.getElementById("pt");
+
+function load(){
+let x=quiz[c];
+q.textContent=`Q${c+1}. ${x.q}`;
+img.src=x.i;opts.innerHTML="";fb.innerHTML="";
+pt.textContent=`Question ${c+1} of ${quiz.length}`;
+bar.style.width=((c+1)/quiz.length*100)+"%";
+x.o.forEach((o,i)=>{
+opts.innerHTML+=`<label><input type="radio" name="o" value="${i}"> ${o}</label>`;
+});
+document.querySelectorAll("input").forEach(r=>r.onchange=e=>{
+let v=+e.target.value;
+if(v===x.a){fb.innerHTML=`<span class="good">Correct.</span> ${x.e}`;s++;}
+else fb.innerHTML=`<span class="bad">Incorrect.</span> ${x.e}`;
+});
+}
+
+function next(){
+if(c<quiz.length-1){c++;load();}
+else{
+document.querySelector(".nav").style.display="none";
+opts.style.display="none";img.style.display="none";q.style.display="none";
+document.getElementById("result").style.display="block";
+document.getElementById("score").textContent=`You scored ${s} / ${quiz.length}`;
+}}
+function prev(){if(c>0){c--;load();}}
+load();
+</script>
+</body>
+</html>
